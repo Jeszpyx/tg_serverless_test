@@ -1,13 +1,38 @@
-// handlers/message.js — runs on each `message` update. The file name is the
-// Telegram update type; the platform calls the default export with the matching
-// payload (here, a Message). The full update is available as `ctx.update`.
+import { api, db } from 'sdk';
+import { users } from '../schema.js';
 
-import { api } from 'sdk';
+export default async function (message) {
+  // Сохраняем / обновляем пользователя из любого входящего сообщения
+  const from = message.from;
+  if (from && from.id) {
+    const now = Math.floor(Date.now() / 1000);
+    await db
+      .insert(users)
+      .values({
+        id: from.id,
+        username: from.username ?? null,
+        firstName: from.first_name ?? null,
+        lastName: from.last_name ?? null,
+        languageCode: from.language_code ?? null,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          username: from.username ?? null,
+          firstName: from.first_name ?? null,
+          lastName: from.last_name ?? null,
+          languageCode: from.language_code ?? null,
+          updatedAt: now,
+        },
+      })
+      .run();
+  }
 
-export default async function (message, ctx) {
-  // Echo the text back — replace with your own logic.
+  // На любой текст (и вообще любое сообщение) — «привет»
+  if (!message.chat?.id) return;
   await api.sendMessage({
     chat_id: message.chat.id,
-    text: `You said: ${message.text ?? '(no text)'}`,
+    text: 'привет',
   });
 }

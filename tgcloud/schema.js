@@ -1,10 +1,11 @@
 import { table, integer, text } from 'sdk/db';
 
-// Your database tables go here as named exports. Deploying this file registers the
-// schema; applying the changes (a migration) updates the database.
-
-// Uncomment to define your first table:
-// export const users = table('users', {
-//   id:   integer('id').primaryKey({ autoIncrement: true }),
-//   name: text('name').notNull(),
-// });
+// Пользователи, которые писали боту
+export const users = table('users', {
+  id: integer('id').primaryKey(), // Telegram user id
+  username: text('username'),
+  firstName: text('first_name'),
+  lastName: text('last_name'),
+  languageCode: text('language_code'),
+  updatedAt: integer('updated_at').notNull(),
+});
